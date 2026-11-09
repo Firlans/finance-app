@@ -16,3 +16,4 @@ DELETE FROM payments WHERE type = 'increase';
 ALTER TABLE payments DROP COLUMN amount;
 ALTER TABLE payments DROP COLUMN payment_date;
 ALTER TABLE payments DROP COLUMN type;
+ALTER TABLE payments DROP COLUMN IF EXISTS interest;
