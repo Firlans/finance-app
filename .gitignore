@@ -36,3 +36,10 @@ api
 Note.md
 AGENTS.md
 .github/*
+!.github/skills/
+.github/skills/*
+!.github/skills/go-patterns/
+.github/skills/go-patterns/*
+!.github/skills/go-patterns/SKILL.md
+GEMINI.md
+.agents/
