@@ -3,7 +3,7 @@ package payments
 import (
 	"time"
 
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/transactions"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/transactions"
 )
 
 type CreatePaymentRequest struct {

@@ -1,16 +1,16 @@
 package infra
 
 import (
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/infra/middleware"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/accounts"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/budgets"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/categories"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/goals"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/loans"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/payments"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/summary"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/transactions"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/user"
+	"github.com/firlans/finance-tracker-app/backend/internal/infra/middleware"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/accounts"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/budgets"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/categories"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/goals"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/loans"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/payments"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/summary"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/transactions"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/user"
 	"github.com/gofiber/fiber/v2"
 )
 

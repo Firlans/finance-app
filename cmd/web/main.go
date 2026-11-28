@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/infra"
+	"github.com/firlans/finance-tracker-app/backend/internal/infra"
 	fiberSwagger "github.com/swaggo/fiber-swagger"
 )
 

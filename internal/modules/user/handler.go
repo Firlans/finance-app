@@ -3,7 +3,7 @@ package user
 import (
 	"time"
 
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/infra/middleware"
+	"github.com/firlans/finance-tracker-app/backend/internal/infra/middleware"
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v2"
 )

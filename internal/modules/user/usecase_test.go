@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/user"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/user"
 	"github.com/go-playground/validator/v10"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/sirupsen/logrus"

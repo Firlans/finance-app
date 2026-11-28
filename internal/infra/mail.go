@@ -7,7 +7,7 @@ import (
 	"net/smtp"
 	"strings"
 
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/user"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/user"
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
 )

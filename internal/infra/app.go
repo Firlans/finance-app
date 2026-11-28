@@ -3,8 +3,8 @@ package infra
 import (
 	"strings"
 
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/infra/middleware"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/user"
+	"github.com/firlans/finance-tracker-app/backend/internal/infra/middleware"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/user"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 
 	"github.com/go-playground/validator/v10"

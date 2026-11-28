@@ -7,8 +7,8 @@ import (
 	"log"
 	"time"
 
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/payments"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/transactions"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/payments"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/transactions"
 	"github.com/go-playground/validator/v10"
 )
 

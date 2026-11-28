@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/payments"
-	"github.com/TubagusAldiMY/finance-tracker-app/backend/internal/modules/transactions"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/payments"
+	"github.com/firlans/finance-tracker-app/backend/internal/modules/transactions"
 	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
