@@ -2,7 +2,9 @@ package categories
 
 import (
 	"context"
+	"errors"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -29,7 +31,7 @@ func (r *repository) Save(ctx context.Context, category *Category) error {
 	var id int
 	err := r.QueryRow(ctx, query, category.Name, category.Description, typeCategory, category.UserID).Scan(&id)
 	if err != nil {
-		return err
+		return mapCategoryDBError(err)
 	}
 
 	category.ID = id
@@ -82,6 +84,17 @@ func (r *repository) GetCategoryByID(ctx context.Context, id int) (*Category, er
 func (r *repository) UpdateCategory(ctx context.Context, category *Category) error {
 	query := `UPDATE categories SET name = $1, description = $2, type_category = COALESCE(NULLIF($3, ''), type_category) WHERE id = $4 AND deleted_at IS NULL`
 	_, err := r.Exec(ctx, query, category.Name, category.Description, category.TypeCategory, category.ID)
+	return mapCategoryDBError(err)
+}
+
+func mapCategoryDBError(err error) error {
+	if err == nil {
+		return nil
+	}
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		return ErrCategoryAlreadyExists
+	}
 	return err
 }
 

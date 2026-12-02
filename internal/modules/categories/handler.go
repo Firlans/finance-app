@@ -1,6 +1,10 @@
 package categories
 
-import "github.com/gofiber/fiber/v2"
+import (
+	"errors"
+
+	"github.com/gofiber/fiber/v2"
+)
 
 type Handler struct {
 	useCase UseCase
@@ -105,10 +109,7 @@ func (h *Handler) createCategory(c *fiber.Ctx) error {
 
 	err := h.useCase.Save(c.Context(), category)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error":      err.Error(),
-			"request_id": c.Locals("request_id"),
-		})
+		return respondCategoryWriteError(c, err)
 	}
 
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
@@ -160,10 +161,7 @@ func (h *Handler) updateCategory(c *fiber.Ctx) error {
 	}
 	err = h.useCase.UpdateCategory(c.Context(), category)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error":      err.Error(),
-			"request_id": c.Locals("request_id"),
-		})
+		return respondCategoryWriteError(c, err)
 	}
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
@@ -197,5 +195,16 @@ func (h *Handler) deleteCategory(c *fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
 		"message": "Delete category",
+	})
+}
+
+func respondCategoryWriteError(c *fiber.Ctx, err error) error {
+	status := fiber.StatusInternalServerError
+	if errors.Is(err, ErrCategoryAlreadyExists) {
+		status = fiber.StatusConflict
+	}
+	return c.Status(status).JSON(fiber.Map{
+		"error":      err.Error(),
+		"request_id": c.Locals("request_id"),
 	})
 }
