@@ -19,8 +19,8 @@ migrate -path db/migrations -database "postgres://user:password@localhost:5432/n
 go test -v ./internal/modules/user/...
 ```
 
-### Menjalankan Telegram Bot
-Buat bot melalui [@BotFather](https://t.me/BotFather), lalu atur token bot sebagai environment variable. Jangan masukkan token ke source code atau commit ke repository.
+### Menguji koneksi Telegram
+Buat bot melalui [@BotFather](https://t.me/BotFather), lalu atur token di `config.json` pada `telegram.bot_token` atau melalui environment variable. Jangan commit token asli ke repository.
 
 PowerShell:
 ```powershell
@@ -28,4 +28,4 @@ $env:TELEGRAM_BOT_TOKEN = "token-dari-BotFather"
 go run ./cmd/telegram
 ```
 
-Bot berjalan menggunakan long polling dan menyediakan perintah `/start`, `/help`, serta `/ping`.
+Program memverifikasi koneksi bot, lalu melakukan long polling dan merespons perintah `/help`.
