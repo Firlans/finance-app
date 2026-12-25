@@ -1,6 +1,6 @@
 <script setup>
-import { reactive, ref, computed, onMounted, nextTick } from 'vue'
-import { BaseButton, FormFeatures, BaseInput } from '@packages/components'
+import { reactive, ref, computed, onMounted } from 'vue'
+import { BaseButton, FormFeatures, BaseInput, BaseSheet } from '@packages/components'
 import { Loading } from '@packages/utils/Loading.js'
 import { Notification } from '@packages/utils/Notification.js'
 import { getGoals, createGoal, updateGoal, deleteGoal } from '@/DataService.js'
@@ -49,20 +49,14 @@ const resetForm = () => {
   editingId.value = null
 }
 
-const focusFormField = async () => {
-  await nextTick()
-  formRef.value?.querySelector('input, textarea, select')?.focus()
-}
+const openNewForm = () => { resetForm(); isFormOpen.value = true }
 
-const openNewForm = async () => { resetForm(); isFormOpen.value = true; await focusFormField() }
-
-const openEditForm = async (goal) => {
+const openEditForm = (goal) => {
   form.name = goal.name || ''
   form.target_amount = goal.target_amount || ''
   form.current_amount = goal.current_amount || ''
   editingId.value = goal.id
   isFormOpen.value = true
-  await focusFormField()
 }
 
 const closeForm = () => { isFormOpen.value = false; resetForm() }
@@ -137,20 +131,24 @@ onMounted(async () => {
     </div>
 
     <!-- Formulir -->
-    <div v-if="isFormOpen" class="bg-white rounded-3xl p-6 shadow-lg">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-        <div>
-          <h3 class="text-lg font-semibold text-slate-900">{{ formTitle }}</h3>
-          <p class="text-slate-500 text-sm">Isi data goal lalu simpan.</p>
+    <BaseSheet
+      v-model="isFormOpen"
+      :title="formTitle"
+      description="Isi data goal lalu simpan."
+      size="lg"
+      body-class="flex flex-1 flex-col overflow-hidden"
+      @close="closeForm"
+    >
+      <FormFeatures ref="formRef" @submit="handleSubmit" class="flex flex-1 flex-col overflow-hidden">
+        <div class="flex-1 overflow-y-auto px-6 py-5">
+          <div class="grid gap-5 sm:grid-cols-2">
+            <BaseInput v-model="form.name" label="Nama Tabungan" placeholder="Contoh: Liburan Bali" required />
+            <BaseInput v-model="form.target_amount" type="money" label="Target (Rp)" placeholder="Contoh: 5000000" required min="1" />
+            <BaseInput v-model="form.current_amount" type="money" label="Jumlah Saat Ini (Rp)" placeholder="Contoh: 2000000" min="0" />
+          </div>
         </div>
-        <button @click="closeForm" class="text-sm font-medium text-slate-600 transition hover:text-slate-900">Batal</button>
-      </div>
-      <FormFeatures ref="formRef" @submit="handleSubmit" class="grid gap-5 pt-6 md:grid-cols-2">
-        <BaseInput v-model="form.name" label="Nama Tabungan" placeholder="Contoh: Liburan Bali" required />
-        <BaseInput v-model="form.target_amount" type="money" label="Target (Rp)" placeholder="Contoh: 5000000" required min="1" />
-        <BaseInput v-model="form.current_amount" type="money" label="Jumlah Saat Ini (Rp)" placeholder="Contoh: 2000000" min="0" />
 
-        <div class="md:col-span-2 flex flex-col gap-3 sm:flex-row sm:justify-end mt-2 pt-2 border-t border-slate-100">
+        <div class="shrink-0 border-t border-slate-200 bg-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button v-if="editingId" type="button" @click="handleDelete(editingId)"
             class="w-full sm:mr-auto rounded-xl border border-red-200 text-red-600 px-4 py-3 text-sm font-semibold transition hover:bg-red-50 sm:w-auto">
             Hapus
@@ -165,7 +163,7 @@ onMounted(async () => {
           </BaseButton>
         </div>
       </FormFeatures>
-    </div>
+    </BaseSheet>
 
     <!-- Daftar Goals -->
     <div class="bg-white rounded-3xl p-6 shadow-lg">

@@ -1,6 +1,6 @@
 <script setup>
-import { reactive, ref, computed, onMounted, nextTick, h } from 'vue'
-import { BaseButton, FormFeatures, BaseInput } from '@packages/components'
+import { reactive, ref, computed, onMounted, h } from 'vue'
+import { BaseButton, FormFeatures, BaseInput, BaseSheet } from '@packages/components'
 import { Loading } from '@packages/utils/Loading.js'
 import { Notification } from '@packages/utils/Notification.js'
 import { Dialog } from '@packages/utils/Dialog.js'
@@ -66,19 +66,13 @@ const resetForm = () => {
   editingId.value = null
 }
 
-const focusFormField = async () => {
-  await nextTick()
-  formRef.value?.querySelector('input, textarea, select')?.focus()
-}
-
-const openNewForm = async () => { resetForm(); isFormOpen.value = true; await focusFormField() }
-const openEditForm = async (category) => {
+const openNewForm = () => { resetForm(); isFormOpen.value = true }
+const openEditForm = (category) => {
   form.name = category.name || ''
   form.description = category.description || ''
   form.type_category = category.type_category || 'expense'
   editingId.value = category.id
   isFormOpen.value = true
-  await focusFormField()
 }
 const closeForm = () => { isFormOpen.value = false; resetForm() }
 
@@ -184,35 +178,39 @@ onMounted(async () => {
       <div class="text-sm text-slate-500 self-end">Total: {{ filteredCategories.length }} kategori</div>
     </div>
 
-    <div v-if="isFormOpen" class="bg-white rounded-3xl p-6 shadow-lg">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-        <div>
-          <h3 class="text-lg font-semibold text-slate-900">{{ formTitle }}</h3>
-          <p class="text-slate-500 text-sm">Isi data kategori lalu simpan.</p>
-        </div>
-        <button @click="closeForm" class="text-sm font-medium text-slate-600 transition hover:text-slate-900">Batal</button>
-      </div>
-      <FormFeatures ref="formRef" @submit="handleSubmit" class="grid gap-5 pt-6 md:grid-cols-2">
-        <BaseInput v-model="form.name" label="Nama Kategori" placeholder="Contoh: Makanan & Minuman"
-          required
-          :validate="['Nama kategori wajib diisi', validCategoryName]" />
-        <div class="md:col-span-2">
-          <label class="block text-sm font-medium text-slate-700 mb-2">Tipe Kategori</label>
-          <div class="grid grid-cols-2 gap-3">
-            <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
-              <input type="radio" value="expense" v-model="form.type_category" class="accent-blue-600" />
-              <span class="text-sm font-semibold text-slate-800">Pengeluaran (Expense)</span>
-            </label>
-            <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
-              <input type="radio" value="income" v-model="form.type_category" class="accent-blue-600" />
-              <span class="text-sm font-semibold text-slate-800">Pendapatan (Income)</span>
-            </label>
+    <BaseSheet
+      v-model="isFormOpen"
+      :title="formTitle"
+      description="Isi data kategori lalu simpan."
+      size="lg"
+      body-class="flex flex-1 flex-col overflow-hidden"
+      @close="closeForm"
+    >
+      <FormFeatures ref="formRef" @submit="handleSubmit" class="flex flex-1 flex-col overflow-hidden">
+        <div class="flex-1 overflow-y-auto px-6 py-5">
+          <div class="grid gap-5 sm:grid-cols-2">
+            <BaseInput v-model="form.name" label="Nama Kategori" placeholder="Contoh: Makanan & Minuman"
+              required
+              :validate="['Nama kategori wajib diisi', validCategoryName]" />
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-slate-700 mb-2">Tipe Kategori</label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
+                  <input type="radio" value="expense" v-model="form.type_category" class="accent-blue-600" />
+                  <span class="text-sm font-semibold text-slate-800">Pengeluaran (Expense)</span>
+                </label>
+                <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
+                  <input type="radio" value="income" v-model="form.type_category" class="accent-blue-600" />
+                  <span class="text-sm font-semibold text-slate-800">Pendapatan (Income)</span>
+                </label>
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <BaseInput v-model="form.description" label="Deskripsi" placeholder="Contoh: Pengeluaran harian untuk makan" />
+            </div>
           </div>
         </div>
-        <div class="md:col-span-2">
-          <BaseInput v-model="form.description" label="Deskripsi" placeholder="Contoh: Pengeluaran harian untuk makan" />
-        </div>
-        <div class="md:col-span-2 flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <div class="shrink-0 border-t border-slate-200 bg-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button type="button" @click="closeForm"
             class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto">
             Batal
@@ -223,7 +221,7 @@ onMounted(async () => {
           </BaseButton>
         </div>
       </FormFeatures>
-    </div>
+    </BaseSheet>
 
       <div class="bg-white rounded-3xl p-6 shadow-lg">
         <div v-if="filteredCategories.length === 0" class="space-y-3 text-center text-slate-600">

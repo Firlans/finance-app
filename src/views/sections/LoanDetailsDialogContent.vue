@@ -1,6 +1,6 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { BaseButton, FormFeatures, BaseInput } from '@packages/components'
+import { BaseButton, FormFeatures, BaseInput, BaseSheet } from '@packages/components'
 import { Notification } from '@packages/utils/Notification.js'
 import { createPayment, updatePayment, getAccounts } from '@/DataService.js'
 
@@ -160,68 +160,78 @@ const paymentsTotal = computed(() => props.payments.length)
         </button>
       </div>
 
-      <div v-if="showAddPaymentForm" class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-        <p class="text-sm font-semibold text-slate-900 mb-3">{{ editingPaymentId ? 'Edit Payment' : 'Form Payment' }}</p>
-        <FormFeatures @submit="submitAddPayment" class="grid gap-4 md:grid-cols-2">
-          <BaseInput
-            v-model="form.amount"
-            label="Jumlah (Pokok)"
-            type="money"
-            placeholder="0"
-            required
-            :validate="['Jumlah harus > 0', numericAmount]"
-          />
+      <BaseSheet
+        v-model="showAddPaymentForm"
+        :title="editingPaymentId ? 'Edit Payment' : 'Tambah Payment'"
+        description="Isi data pembayaran lalu simpan."
+        size="lg"
+        body-class="flex flex-1 flex-col overflow-hidden"
+        @close="closeAddPayment"
+      >
+        <FormFeatures @submit="submitAddPayment" class="flex flex-1 flex-col overflow-hidden">
+          <div class="flex-1 overflow-y-auto px-6 py-5">
+            <div class="grid gap-5 sm:grid-cols-2">
+              <BaseInput
+                v-model="form.amount"
+                label="Jumlah (Pokok)"
+                type="money"
+                placeholder="0"
+                required
+                :validate="['Jumlah harus > 0', numericAmount]"
+              />
 
-          <BaseInput
-            v-model="form.interest"
-            label="Bunga (Interest)"
-            type="money"
-            placeholder="0"
-          />
+              <BaseInput
+                v-model="form.interest"
+                label="Bunga (Interest)"
+                type="money"
+                placeholder="0"
+              />
 
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium text-slate-700 mb-2">Tipe Pembayaran</label>
-            <div class="grid grid-cols-2 gap-3">
-              <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
-                <input type="radio" value="decrease" v-model="form.type" class="accent-blue-600" />
-                <span class="text-sm font-semibold text-slate-800">Pembayaran (Decrease)</span>
-              </label>
-              <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
-                <input type="radio" value="increase" v-model="form.type" class="accent-blue-600" />
-                <span class="text-sm font-semibold text-slate-800">Penambahan (Increase)</span>
-              </label>
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Tipe Pembayaran</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" value="decrease" v-model="form.type" class="accent-blue-600" />
+                    <span class="text-sm font-semibold text-slate-800">Pembayaran (Decrease)</span>
+                  </label>
+                  <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" value="increase" v-model="form.type" class="accent-blue-600" />
+                    <span class="text-sm font-semibold text-slate-800">Penambahan (Increase)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <BaseInput
+                  v-model="form.description"
+                  label="Deskripsi"
+                  placeholder="Opsional: pembayaran hutang"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <BaseInput
+                  v-model="form.transaction_date"
+                  label="Tanggal Transaksi"
+                  type="date"
+                  required
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Akun (opsional)</label>
+                <select
+                  v-model="form.account_id"
+                  class="w-full rounded-2xl border border-slate-300 bg-white py-3 px-4 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="">Pilih akun (kosong untuk tanpa transaksi)</option>
+                  <option v-for="a in accounts" :key="a.id" :value="String(a.id)">{{ a.account_name }}</option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <div class="md:col-span-2">
-            <BaseInput
-              v-model="form.description"
-              label="Deskripsi"
-              placeholder="Opsional: pembayaran hutang"
-            />
-          </div>
-
-          <div class="md:col-span-2">
-            <BaseInput
-              v-model="form.transaction_date"
-              label="Tanggal Transaksi"
-              type="date"
-              required
-            />
-          </div>
-
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium text-slate-700 mb-2">Akun (opsional)</label>
-            <select
-              v-model="form.account_id"
-              class="w-full rounded-2xl border border-slate-300 bg-white py-3 px-4 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-            >
-              <option value="">Pilih akun (kosong untuk tanpa transaksi)</option>
-              <option v-for="a in accounts" :key="a.id" :value="String(a.id)">{{ a.account_name }}</option>
-            </select>
-          </div>
-
-          <div class="md:col-span-2 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <div class="shrink-0 border-t border-slate-200 bg-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:justify-end">
             <button
               type="button"
               @click="closeAddPayment"
@@ -237,7 +247,7 @@ const paymentsTotal = computed(() => props.payments.length)
             </BaseButton>
           </div>
         </FormFeatures>
-      </div>
+      </BaseSheet>
     </div>
 
     <div class="space-y-2" >

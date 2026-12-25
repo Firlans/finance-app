@@ -1,6 +1,6 @@
 <script setup>
-import { reactive, ref, computed, onMounted, nextTick, h } from 'vue'
-import { BaseButton, FormFeatures, BaseInput } from '@packages/components'
+import { reactive, ref, computed, onMounted, h } from 'vue'
+import { BaseInput, BaseSheet } from '@packages/components'
 import { Loading } from '@packages/utils/Loading.js'
 import { Notification } from '@packages/utils/Notification.js'
 import { Dialog } from '@packages/utils/Dialog.js'
@@ -75,19 +75,13 @@ const resetForm = () => {
   editingId.value = null
 }
 
-const focusFormField = async () => {
-  await nextTick()
-  formRef.value?.querySelector('input, textarea, select')?.focus()
-}
-
-const openNewForm = async () => { resetForm(); isFormOpen.value = true; await focusFormField() }
-const openEditForm = async (account) => {
+const openNewForm = () => { resetForm(); isFormOpen.value = true }
+const openEditForm = (account) => {
   form.account_name = account.account_name || ''
   form.description = account.description || ''
   form.balance = account.initial_balance != null ? account.initial_balance :  0
   editingId.value = account.id
   isFormOpen.value = true
-  await focusFormField()
 }
 const closeForm = () => { isFormOpen.value = false; resetForm() }
 
@@ -205,25 +199,29 @@ onMounted(async () => {
         <p class="text-3xl font-bold mt-2">{{ formatCurrency(totalBalance) }}</p>
       </div>
 
-      <div v-if="isFormOpen" class="bg-white rounded-3xl p-6 shadow-lg">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-          <div>
-            <h3 class="text-lg font-semibold text-slate-900">{{ formTitle }}</h3>
-            <p class="text-slate-500 text-sm">Isi data akun lalu simpan.</p>
+      <BaseSheet
+        v-model="isFormOpen"
+        :title="formTitle"
+        description="Isi data akun lalu simpan."
+        size="lg"
+        body-class="flex flex-1 flex-col overflow-hidden"
+        @close="closeForm"
+      >
+        <form ref="formRef" @submit.prevent="handleSubmit" class="flex flex-1 flex-col overflow-hidden">
+          <div class="flex-1 overflow-y-auto px-6 py-5">
+            <div class="grid gap-5 sm:grid-cols-2">
+              <BaseInput v-model="form.account_name" label="Nama Akun" placeholder="Contoh: Tabungan Pribadi"
+                required
+                :validate="['Nama akun wajib diisi', value => String(value).trim().length > 0]" />
+              <BaseInput v-model="form.balance" label="Saldo" type="number" placeholder="0"
+                required
+                :validate="['Saldo harus berupa angka positif', numeric]" />
+              <div class="sm:col-span-2">
+                <BaseInput v-model="form.description" label="Deskripsi" placeholder="Contoh: Tabungan bulanan" />
+              </div>
+            </div>
           </div>
-          <button @click="closeForm" class="text-sm font-medium text-slate-600 transition hover:text-slate-900">Batal</button>
-        </div>
-        <form ref="formRef" @submit.prevent="handleSubmit" class="grid gap-5 pt-6 md:grid-cols-2">
-          <BaseInput v-model="form.account_name" label="Nama Akun" placeholder="Contoh: Tabungan Pribadi"
-            required
-            :validate="['Nama akun wajib diisi', value => String(value).trim().length > 0]" />
-          <BaseInput v-model="form.balance" label="Saldo" type="number" placeholder="0"
-            required
-            :validate="['Saldo harus berupa angka positif', numeric]" />
-          <div class="md:col-span-2">
-            <BaseInput v-model="form.description" label="Deskripsi" placeholder="Contoh: Tabungan bulanan" />
-          </div>
-          <div class="md:col-span-2 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <div class="shrink-0 border-t border-slate-200 bg-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:justify-end">
             <button type="button" @click="closeForm"
               class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto">
               Batal
@@ -234,7 +232,7 @@ onMounted(async () => {
             </button>
           </div>
         </form>
-      </div>
+      </BaseSheet>
 
       <div class="bg-white rounded-3xl p-6 shadow-lg">
         <div v-if="filteredAccounts.length === 0" class="space-y-3 text-center text-slate-600">

@@ -1,6 +1,6 @@
 <script setup>
-import { reactive, ref, computed, onMounted, nextTick } from 'vue'
-import { BaseButton, FormFeatures, BaseInput } from '@packages/components'
+import { reactive, ref, computed, onMounted } from 'vue'
+import { BaseButton, FormFeatures, BaseInput, BaseSheet } from '@packages/components'
 import { Loading } from '@packages/utils/Loading.js'
 import { Notification } from '@packages/utils/Notification.js'
 import { getBudgets, upsertBudget, deleteBudget, getCategories } from '@/DataService.js'
@@ -118,14 +118,9 @@ const resetForm = () => {
   editingId.value = null
 }
 
-const focusFormField = async () => {
-  await nextTick()
-  formRef.value?.querySelector('input, textarea, select')?.focus()
-}
+const openNewForm = () => { resetForm(); isFormOpen.value = true }
 
-const openNewForm = async () => { resetForm(); isFormOpen.value = true; await focusFormField() }
-
-const openEditForm = async (budget) => {
+const openEditForm = (budget) => {
   form.id = budget.id
   form.name = budget.name || ''
   form.amount = budget.amount || ''
@@ -137,7 +132,6 @@ const openEditForm = async (budget) => {
   form.category_ids = budget.category_ids || []
   editingId.value = budget.id
   isFormOpen.value = true
-  await focusFormField()
 }
 
 const closeForm = () => { isFormOpen.value = false; resetForm() }
@@ -222,68 +216,72 @@ onMounted(async () => {
     </div>
 
     <!-- Formulir -->
-    <div v-if="isFormOpen" class="bg-white rounded-3xl p-6 shadow-lg">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-        <div>
-          <h3 class="text-lg font-semibold text-slate-900">{{ formTitle }}</h3>
-          <p class="text-slate-500 text-sm">Isi data anggaran lalu simpan.</p>
-        </div>
-        <button @click="closeForm" class="text-sm font-medium text-slate-600 transition hover:text-slate-900">Batal</button>
-      </div>
-      <FormFeatures ref="formRef" @submit="handleSubmit" class="grid gap-5 pt-6 md:grid-cols-2">
-        <BaseInput v-model="form.name" label="Nama Anggaran" placeholder="Contoh: Makan Bulanan" required />
-        <BaseInput v-model="form.amount" label="Target Nominal (Rp)" type="money" placeholder="0" required />
-        
-        <div>
-          <label class="text-sm font-medium text-slate-700 block mb-1">Tipe Siklus</label>
-          <select v-model="form.interval_type" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white outline-none focus:border-blue-500">
-            <option v-for="opt in intervalOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-          </select>
-        </div>
+    <BaseSheet
+      v-model="isFormOpen"
+      :title="formTitle"
+      description="Isi data anggaran lalu simpan."
+      size="lg"
+      body-class="flex flex-1 flex-col overflow-hidden"
+      @close="closeForm"
+    >
+      <FormFeatures ref="formRef" @submit="handleSubmit" class="flex flex-1 flex-col overflow-hidden">
+        <div class="flex-1 overflow-y-auto px-6 py-5">
+          <div class="grid gap-5 sm:grid-cols-2">
+            <BaseInput v-model="form.name" label="Nama Anggaran" placeholder="Contoh: Makan Bulanan" required />
+            <BaseInput v-model="form.amount" label="Target Nominal (Rp)" type="money" placeholder="0" required />
 
-        <div v-if="form.interval_type === 'weekly'">
-          <label class="text-sm font-medium text-slate-700 block mb-1">Pilih Hari</label>
-          <select v-model.number="form.day" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white outline-none focus:border-blue-500">
-            <option v-for="opt in dayOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-          </select>
-        </div>
+            <div>
+              <label class="text-sm font-medium text-slate-700 block mb-1">Tipe Siklus</label>
+              <select v-model="form.interval_type" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white outline-none focus:border-blue-500">
+                <option v-for="opt in intervalOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+              </select>
+            </div>
 
-        <div v-if="form.interval_type === 'monthly' || form.interval_type === 'yearly'">
-          <label class="text-sm font-medium text-slate-700 block mb-1">Tanggal (1-31)</label>
-          <input type="number" min="1" max="31" v-model.number="form.date" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white outline-none focus:border-blue-500" required />
-        </div>
+            <div v-if="form.interval_type === 'weekly'">
+              <label class="text-sm font-medium text-slate-700 block mb-1">Pilih Hari</label>
+              <select v-model.number="form.day" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white outline-none focus:border-blue-500">
+                <option v-for="opt in dayOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+              </select>
+            </div>
 
-        <div v-if="form.interval_type === 'yearly'">
-          <label class="text-sm font-medium text-slate-700 block mb-1">Pilih Bulan</label>
-          <select v-model.number="form.month" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white outline-none focus:border-blue-500">
-            <option v-for="opt in monthOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-          </select>
-        </div>
-        
-        <div class="md:col-span-2 flex items-center mt-2">
-          <input type="checkbox" id="repeat" v-model="form.repeat" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 cursor-pointer">
-          <label for="repeat" class="ml-2 text-sm font-medium text-slate-700 cursor-pointer">Otomatis Perbarui Tiap Siklus Baru (Repeat)</label>
-        </div>
+            <div v-if="form.interval_type === 'monthly' || form.interval_type === 'yearly'">
+              <label class="text-sm font-medium text-slate-700 block mb-1">Tanggal (1-31)</label>
+              <input type="number" min="1" max="31" v-model.number="form.date" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white outline-none focus:border-blue-500" required />
+            </div>
 
-        <div class="md:col-span-2">
-          <label class="text-sm font-medium text-slate-700 block mb-2">Kategori (Kosongkan jika untuk semua kategori)</label>
-          <div class="flex flex-wrap gap-2">
-            <button 
-              type="button" 
-              v-for="cat in categories" 
-              :key="cat.id" 
-              @click="toggleCategory(cat.id)"
-              :class="[
-                'px-3 py-1.5 rounded-full text-xs font-medium border transition-colors',
-                form.category_ids.includes(cat.id) ? 'bg-blue-100 text-blue-700 border-blue-200' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
-              ]"
-            >
-              {{ cat.name }}
-            </button>
+            <div v-if="form.interval_type === 'yearly'">
+              <label class="text-sm font-medium text-slate-700 block mb-1">Pilih Bulan</label>
+              <select v-model.number="form.month" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white outline-none focus:border-blue-500">
+                <option v-for="opt in monthOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2 flex items-center mt-2">
+              <input type="checkbox" id="repeat" v-model="form.repeat" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 cursor-pointer">
+              <label for="repeat" class="ml-2 text-sm font-medium text-slate-700 cursor-pointer">Otomatis Perbarui Tiap Siklus Baru (Repeat)</label>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="text-sm font-medium text-slate-700 block mb-2">Kategori (Kosongkan jika untuk semua kategori)</label>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  v-for="cat in categories"
+                  :key="cat.id"
+                  @click="toggleCategory(cat.id)"
+                  :class="[
+                    'px-3 py-1.5 rounded-full text-xs font-medium border transition-colors',
+                    form.category_ids.includes(cat.id) ? 'bg-blue-100 text-blue-700 border-blue-200' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                  ]"
+                >
+                  {{ cat.name }}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="md:col-span-2 flex flex-col gap-3 sm:flex-row sm:justify-end mt-2 pt-2 border-t border-slate-100">
+        <div class="shrink-0 border-t border-slate-200 bg-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button v-if="editingId" type="button" @click="handleDelete(editingId)"
             class="w-full sm:mr-auto rounded-xl border border-red-200 text-red-600 px-4 py-3 text-sm font-semibold transition hover:bg-red-50 sm:w-auto">
             Hapus
@@ -298,7 +296,7 @@ onMounted(async () => {
           </BaseButton>
         </div>
       </FormFeatures>
-    </div>
+    </BaseSheet>
 
     <!-- Daftar Anggaran -->
     <div class="bg-white rounded-3xl p-6 shadow-lg">

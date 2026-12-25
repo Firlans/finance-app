@@ -1,6 +1,6 @@
 <script setup>
-import { reactive, ref, computed, onMounted, nextTick, h } from 'vue'
-import { BaseButton, FormFeatures, BaseInput } from '@packages/components'
+import { reactive, ref, computed, onMounted, h } from 'vue'
+import { BaseButton, FormFeatures, BaseInput, BaseSheet } from '@packages/components'
 import { Loading } from '@packages/utils/Loading.js'
 import { Notification } from '@packages/utils/Notification.js'
 import { Dialog } from '@packages/utils/Dialog.js'
@@ -107,25 +107,18 @@ const resetForm = () => {
   editingId.value = null
 }
 
-const focusFormField = async () => {
-  await nextTick()
-  formRef.value?.querySelector('input, textarea, select')?.focus()
-}
-
-const openNewForm = async () => {
+const openNewForm = () => {
   resetForm()
   isFormOpen.value = true
-  await focusFormField()
 }
 
-const openEditForm = async (loan) => {
+const openEditForm = (loan) => {
   form.name = loan?.name || ''
   form.amount = ''
   form.loan_type = loan?.loan_type || 'debt'
   form.account_id = loan?.account_id != null ? String(loan.account_id) : ''
   editingId.value = loan?.id
   isFormOpen.value = true
-  await focusFormField()
 }
 
 const closeForm = () => {
@@ -245,62 +238,65 @@ onMounted(async () => {
         <div class="text-sm text-slate-500 self-end">Total: {{ filteredLoans.length }} hutang</div>
       </div>
 
-      <div v-if="isFormOpen" class="bg-white rounded-3xl p-6 shadow-lg">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-          <div>
-            <h3 class="text-lg font-semibold text-slate-900">{{ formTitle }}</h3>
-            <p class="text-slate-500 text-sm">Isi data hutang lalu simpan.</p>
-          </div>
-          <button @click="closeForm" class="text-sm font-medium text-slate-600 transition hover:text-slate-900">Batal</button>
-        </div>
+      <BaseSheet
+        v-model="isFormOpen"
+        :title="formTitle"
+        description="Isi data hutang lalu simpan."
+        size="lg"
+        body-class="flex flex-1 flex-col overflow-hidden"
+        @close="closeForm"
+      >
+        <FormFeatures ref="formRef" @submit="handleSubmit" class="flex flex-1 flex-col overflow-hidden">
+          <div class="flex-1 overflow-y-auto px-6 py-5">
+            <div class="grid gap-5 sm:grid-cols-2">
+              <BaseInput
+                v-model="form.name"
+                label="Nama Hutang"
+                placeholder="Contoh: KPR / Cicilan Motor"
+                required
+                :validate="['Nama hutang wajib diisi', (value) => String(value).trim().length > 0]"
+              />
 
-        <FormFeatures ref="formRef" @submit="handleSubmit" class="grid gap-5 pt-6 md:grid-cols-2">
-          <BaseInput
-            v-model="form.name"
-            label="Nama Hutang"
-            placeholder="Contoh: KPR / Cicilan Motor"
-            required
-            :validate="['Nama hutang wajib diisi', (value) => String(value).trim().length > 0]"
-          />
+              <BaseInput
+                v-if="!editingId"
+                v-model="form.amount"
+                label="Jumlah Awal"
+                type="number"
+                placeholder="0"
+                required
+                :validate="['Jumlah harus angka positif', numericBalance]"
+              />
 
-          <BaseInput
-            v-if="!editingId"
-            v-model="form.amount"
-            label="Jumlah Awal"
-            type="number"
-            placeholder="0"
-            required
-            :validate="['Jumlah harus angka positif', numericBalance]"
-          />
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Tipe</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" value="debt" v-model="form.loan_type" class="accent-blue-600" />
+                    <span class="text-sm font-semibold text-slate-800">Debt</span>
+                  </label>
+                  <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" value="receivable" v-model="form.loan_type" class="accent-blue-600" />
+                    <span class="text-sm font-semibold text-slate-800">Receivable</span>
+                  </label>
+                </div>
+              </div>
 
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium text-slate-700 mb-2">Tipe</label>
-            <div class="grid grid-cols-2 gap-3">
-              <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
-                <input type="radio" value="debt" v-model="form.loan_type" class="accent-blue-600" />
-                <span class="text-sm font-semibold text-slate-800">Debt</span>
-              </label>
-              <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 cursor-pointer hover:bg-slate-50">
-                <input type="radio" value="receivable" v-model="form.loan_type" class="accent-blue-600" />
-                <span class="text-sm font-semibold text-slate-800">Receivable</span>
-              </label>
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Akun (opsional)</label>
+                <select
+                  v-model="form.account_id"
+                  class="w-full rounded-2xl border border-slate-300 bg-white py-3 px-4 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="">Pilih akun (tidak ada)</option>
+                  <option v-for="a in accounts" :key="a.id" :value="String(a.id)">
+                    {{ a.account_name }}
+                  </option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium text-slate-700 mb-2">Akun (opsional)</label>
-            <select
-              v-model="form.account_id"
-              class="w-full rounded-2xl border border-slate-300 bg-white py-3 px-4 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-            >
-              <option value="">Pilih akun (tidak ada)</option>
-              <option v-for="a in accounts" :key="a.id" :value="String(a.id)">
-                {{ a.account_name }}
-              </option>
-            </select>
-          </div>
-
-          <div class="md:col-span-2 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <div class="shrink-0 border-t border-slate-200 bg-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:justify-end">
             <button
               type="button"
               @click="closeForm"
@@ -316,7 +312,7 @@ onMounted(async () => {
             </BaseButton>
           </div>
         </FormFeatures>
-      </div>
+      </BaseSheet>
 
       <div class="bg-white rounded-3xl p-6 shadow-lg">
         <div v-if="filteredLoans.length === 0" class="space-y-3 text-center text-slate-600">

@@ -1,6 +1,7 @@
 <script setup>
 import { reactive, ref, computed, onMounted, nextTick, h, onUnmounted, watch } from 'vue'
-import { BaseButton, FormFeatures, BaseInput, BaseLookup, BaseSelect, BaseRoll, ToggleFeature } from '@packages/components'
+import { useRouter } from 'vue-router'
+import { BaseButton, FormFeatures, BaseInput, BaseLookup, BaseSelect, BaseRoll, BaseSheet, ToggleFeature } from '@packages/components'
 import dayjs from "dayjs"
 import 'dayjs/locale/id'
 dayjs.locale('id')
@@ -17,6 +18,7 @@ import {
 } from '@/DataService.js'
 import TransferModal from './sections/TransferModal.vue'
 
+const router = useRouter()
 const notification = new Notification()
 const loading = new Loading()
 const transactions = ref([])
@@ -254,20 +256,13 @@ const resetForm = () => {
   editingId.value = null
 }
 
-const focusFormField = async () => {
-  await nextTick()
-  formRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  formRef.value?.querySelector('input, select, textarea, button')?.focus()
-}
-
-const openNewForm = async () => {
+const openNewForm = () => {
   if (!accounts.value.length) {
     notification.showError('Silakan buat akun terlebih dahulu sebelum menambahkan transaksi')
     return
   }
   resetForm()
   isFormOpen.value = true
-  await focusFormField()
 }
 
 const isTransferTransaction = (transaction) => {
@@ -300,7 +295,6 @@ const openEditForm = async (transaction) => {
   isFormOpen.value = true
   await nextTick()
   isPopulatingForm = false
-  await focusFormField()
 }
 
 
@@ -435,6 +429,7 @@ const formatDate = (value) => {
 onMounted(async () => {
   if (!token) {
     notification.showError('Token pengguna tidak ditemukan. Silakan login kembali.')
+    router.replace('/login')
     return
   }
 
@@ -501,38 +496,41 @@ onUnmounted(() => {
       <div class="text-sm text-slate-500 self-end">Total: {{ filteredTransactions.length }} transaksi</div>
     </div>
 
-    <div v-if="isFormOpen" class="bg-white rounded-3xl p-6 shadow-lg">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-        <div>
-          <h2 class="text-lg font-semibold text-slate-900">{{ formTitle }}</h2>
-          <p class="text-slate-500 text-sm">Isi data transaksi lalu simpan.</p>
+    <BaseSheet
+      v-model="isFormOpen"
+      :title="formTitle"
+      description="Isi data transaksi lalu simpan."
+      size="lg"
+      body-class="flex flex-1 flex-col overflow-hidden"
+      @close="closeForm"
+    >
+      <FormFeatures ref="formRef" @submit="handleSubmit" class="flex flex-1 flex-col overflow-hidden">
+        <div class="flex-1 overflow-y-auto px-6 py-5">
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div class="space-y-1.5 sm:col-span-2">
+              <label class="block text-sm font-semibold text-slate-700">Tipe Transaksi</label>
+              <ToggleFeature v-model="form.type" :options="typeOptions" />
+            </div>
+
+            <BaseInput v-model="form.description" label="Deskripsi" placeholder="Contoh: Beli makan siang" required
+            :validate="['Deskripsi wajib diisi', validDescription]" />
+
+            <BaseLookup v-model="form.account_id" label="Akun" placeholder="Pilih akun" required
+            :validate="['Akun wajib dipilih', validLookupValue]" :route="`${Config.url}/accounts`" item-key="id"
+            display="account_name" :auth="true" />
+
+            <BaseLookup v-model="form.category_id" label="Kategori" placeholder="Pilih kategori" required
+            :validate="['Kategori wajib dipilih', validLookupValue]" :route="categoriesLookupRoute" item-key="id"
+            display="name" :auth="true" />
+
+            <BaseInput v-model="form.amount" label="Jumlah" type="money" placeholder="0" required
+            :validate="['Jumlah harus lebih besar dari 0', numeric]" />
+
+            <BaseInput v-model="form.transaction_date" type="date" label="Tanggal Transaksi" required />
+          </div>
         </div>
-        <button @click="closeForm"
-          class="text-sm font-medium text-slate-600 transition hover:text-slate-900">Batal</button>
-      </div>
 
-      <FormFeatures ref="formRef" @submit="handleSubmit" class="grid gap-5 pt-6 md:grid-cols-2">
-        <div class="space-y-1.5 md:col-span-2">
-          <label class="block text-sm font-semibold text-slate-700">Tipe Transaksi</label>
-          <ToggleFeature v-model="form.type" :options="typeOptions" />
-        </div>
-
-        <BaseInput v-model="form.description" label="Deskripsi" placeholder="Contoh: Beli makan siang" required
-        :validate="['Deskripsi wajib diisi', validDescription]" />
-
-        <BaseLookup v-model="form.account_id" label="Akun" placeholder="Pilih akun" required
-        :validate="['Akun wajib dipilih', validLookupValue]" :route="`${Config.url}/accounts`" item-key="id"
-        display="account_name" :auth="true" />
-
-        <BaseLookup v-model="form.category_id" label="Kategori" placeholder="Pilih kategori" required
-        :validate="['Kategori wajib dipilih', validLookupValue]" :route="categoriesLookupRoute" item-key="id"
-        display="name" :auth="true" />
-
-        <BaseInput v-model="form.amount" label="Jumlah" type="money" placeholder="0" required
-        :validate="['Jumlah harus lebih besar dari 0', numeric]" />
-
-        <BaseInput v-model="form.transaction_date" type="date" label="Tanggal Transaksi" required />
-        <div class="md:col-span-2 flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <div class="shrink-0 border-t border-slate-200 bg-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button type="button" @click="closeForm"
             class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto">
             Batal
@@ -543,7 +541,7 @@ onUnmounted(() => {
           </BaseButton>
         </div>
       </FormFeatures>
-    </div>
+    </BaseSheet>
 
     <div class="bg-white rounded-3xl p-6 shadow-lg">
       <div v-if="filteredTransactions.length === 0" class="space-y-3 text-center text-slate-600">

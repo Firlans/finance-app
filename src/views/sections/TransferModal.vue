@@ -1,7 +1,7 @@
 <script setup>
-import { reactive, ref, computed, watch, nextTick } from 'vue'
+import { reactive, computed, watch } from 'vue'
 import dayjs from 'dayjs'
-import { BaseButton, FormFeatures, BaseInput, BaseSelect } from '@packages/components'
+import { BaseButton, FormFeatures, BaseInput, BaseSelect, BaseSheet } from '@packages/components'
 import { Loading } from '@packages/utils/Loading.js'
 import { Notification } from '@packages/utils/Notification.js'
 import { createTransfer, getTransferByID, updateTransfer } from '@/DataService.js'
@@ -26,8 +26,6 @@ const emit = defineEmits(['close', 'success'])
 const loading = new Loading()
 const notification = new Notification()
 const token = localStorage.getItem('access_token')
-
-const formRef = ref(null)
 
 const form = reactive({
   from_account_id: '',
@@ -103,8 +101,6 @@ watch([() => props.isOpen, () => props.editingId], async ([open, editId]) => {
         form.to_account_id = props.accounts[1].id
       }
     }
-    await nextTick()
-    formRef.value?.querySelector('input, select')?.focus()
   } else {
     resetForm()
   }
@@ -169,30 +165,17 @@ const handleSubmit = async (event) => {
 </script>
 
 <template>
-  <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
-    <div ref="formRef" class="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl transition-all border border-slate-100">
-      <!-- Header -->
-      <div class="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4 text-white">
-        <div class="flex items-center space-x-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 backdrop-blur-md">
-            <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-lg font-bold">{{ modalTitle }}</h3>
-            <p class="text-xs text-blue-100">Pindahkan saldo antar akun milik Anda</p>
-          </div>
-        </div>
-        <button type="button" @click="$emit('close')" class="rounded-lg p-1 text-white/80 transition hover:bg-white/20 hover:text-white">
-          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Form Body -->
-      <FormFeatures @submit="handleSubmit" class="space-y-4 p-6">
+  <BaseSheet
+    :model-value="isOpen"
+    :title="modalTitle"
+    description="Pindahkan saldo antar akun milik Anda"
+    size="lg"
+    body-class="flex flex-1 flex-col overflow-hidden"
+    @close="$emit('close')"
+  >
+    <!-- Form Body -->
+    <FormFeatures @submit="handleSubmit" class="flex flex-1 flex-col overflow-hidden">
+      <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
         <!-- Akun Asal & Akun Tujuan -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
@@ -242,17 +225,17 @@ const handleSubmit = async (event) => {
             ⚠️ Saldo akun asal tidak mencukupi (Tersedia: {{ formatCurrency(selectedFromAccount?.balance) }})
           </div>
         </div>
+      </div>
 
-        <!-- Action Buttons -->
-        <div class="flex items-center justify-end space-x-3 pt-2">
-          <button type="button" @click="$emit('close')" class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-            Batal
-          </button>
-          <BaseButton type="submit" :disabled="!isBalanceSufficient" buttonClass="inline-flex items-center space-x-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50">
-            <span>{{ submitLabel }}</span>
-          </BaseButton>
-        </div>
-      </FormFeatures>
-    </div>
-  </div>
+      <!-- Action Buttons -->
+      <div class="shrink-0 border-t border-slate-200 bg-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <button type="button" @click="$emit('close')" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto">
+          Batal
+        </button>
+        <BaseButton type="submit" :disabled="!isBalanceSufficient" buttonClass="w-full inline-flex items-center justify-center space-x-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50 sm:w-auto">
+          <span>{{ submitLabel }}</span>
+        </BaseButton>
+      </div>
+    </FormFeatures>
+  </BaseSheet>
 </template>

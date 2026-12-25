@@ -1,42 +1,45 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ToggleFeature } from '@packages/components'
-import AccountsSection from './sections/AccountsSection.vue'
 import CategoriesSection from './sections/CategoriesSection.vue'
-import LoansSection from './sections/LoansSection.vue'
-import BudgetsSection from './sections/BudgetsSection.vue'
-import GoalsSection from './sections/GoalsSection.vue'
+import ProfileSection from './sections/ProfileSection.vue'
 
-const activeTab = ref('accounts')
+const route = useRoute()
 const tabs = [
-  { value: 'accounts', label: 'Akun' },
   { value: 'categories', label: 'Kategori' },
-  { value: 'loans', label: 'Hutang' },
-  { value: 'budgets', label: 'Budget' },
-  { value: 'goals', label: 'Goals' }
+  { value: 'profile', label: 'Profil' }
 ]
+const validTabValues = tabs.map((tab) => tab.value)
+const activeTab = ref(
+  validTabValues.includes(route.query.tab) ? route.query.tab : 'categories'
+)
+
+watch(
+  () => route.query.tab,
+  (tab) => {
+    if (validTabValues.includes(tab)) {
+      activeTab.value = tab
+    }
+  }
+)
 </script>
 
 <template>
   <section class="space-y-6">
     <div>
       <h1 class="text-2xl font-semibold text-slate-900">Pengaturan</h1>
-      <p class="text-slate-600 mt-1">Kelola akun dan kategori transaksi Anda.</p>
+      <p class="text-slate-600 mt-1">Kelola kategori transaksi dan informasi profil akun Anda.</p>
     </div>
 
-    <!-- Tabs -->
-    <div class="w-full md:max-w-xl">
-      <ToggleFeature 
-        v-model="activeTab" 
-        :options="tabs" 
+    <div class="w-full md:max-w-md">
+      <ToggleFeature
+        v-model="activeTab"
+        :options="tabs"
       />
     </div>
 
-    <AccountsSection v-if="activeTab === 'accounts'" />
     <CategoriesSection v-if="activeTab === 'categories'" />
-    <LoansSection v-if="activeTab === 'loans'" />
-    <BudgetsSection v-if="activeTab === 'budgets'" />
-    <GoalsSection v-if="activeTab === 'goals'" />
+    <ProfileSection v-if="activeTab === 'profile'" />
   </section>
 </template>
-
